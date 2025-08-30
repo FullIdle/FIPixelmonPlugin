@@ -1,0 +1,69 @@
+buildscript {
+    repositories {
+        mavenLocal()
+        maven {
+            allowInsecureProtocol = true
+            url = 'http://server.pokemtd.top:31647/snapshots'
+        }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:6.0.42'
+    }
+}
+apply plugin: 'net.minecraftforge.gradle'
+apply plugin: 'eclipse'
+apply plugin: 'java'
+
+java {
+    sourceCompatibility = targetCompatibility = compileJava.sourceCompatibility = compileJava.targetCompatibility = '1.8'
+}
+
+//Forge
+minecraft {
+    mappings channel: 'snapshot', version: '20171003-1.12'
+}
+
+group = 'com.fipixelmon.fipixelmonplugin'
+version = '1.0.0-SNAPSHOT'
+
+//depend
+repositories {
+    mavenCentral()
+    mavenLocal()
+    maven {
+        allowInsecureProtocol = true
+        url "http://server.pokemtd.top:31647/snapshots"
+    }
+    maven { url "https://maven.cleanroommc.com" }
+}
+
+dependencies {
+    //minecraft
+    minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2860'
+
+    //宝可梦(只是方便反编译查看，实际代码中不会应该出现有关这个依赖的类)
+    compileOnly fg.deobf('com.pixelmonmod.pixelmon:Pixelmon:1.12.2-8.4.3')
+
+    //spigot
+    compileOnly 'org.spigotmc:spigot-api:1.12.2-R0.1-SNAPSHOT'
+
+    //lombok
+    compileOnly 'org.projectlombok:lombok:1.18.28'
+    annotationProcessor 'org.projectlombok:lombok:1.18.28'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
+}
+
+processResources {
+    filteringCharset 'UTF-8'
+    filesMatching('plugin.yml') {
+        expand project.properties
+    }
+}
+
+
+//pack
+jar.finalizedBy('reobfJar')
