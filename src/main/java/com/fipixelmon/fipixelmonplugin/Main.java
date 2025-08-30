@@ -1,11 +1,16 @@
 package com.fipixelmon.fipixelmonplugin;
 
 import com.fipixelmon.fipixelmonplugin.comm.NetworkManager;
+import com.fipixelmon.fipixelmonplugin.listeners.BukkitListener;
+import lombok.val;
+import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
-import sun.nio.ch.Net;
+
+import java.util.logging.Logger;
 
 public class Main extends JavaPlugin {
     public static Main INSTANCE;
+    public static Logger logger;
 
     public Main(){
         INSTANCE = this;
@@ -13,8 +18,17 @@ public class Main extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        //init
+        logger = this.getLogger();
+        val pluginManager = Bukkit.getPluginManager();
+
+
+        //register
+        pluginManager.registerEvents(BukkitListener.INSTANCE, this);
+        NetworkManager.register();
+
+        //load
         this.reloadConfig();
-        NetworkManager.registerMessages();
     }
 
     @Override
@@ -25,8 +39,6 @@ public class Main extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        NetworkManager.registeredMessages.clear();
-        NetworkManager.registeredHandlers.clear();
-        NetworkManager.id = 0;
+        NetworkManager.unregister();
     }
 }

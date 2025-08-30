@@ -3,10 +3,11 @@ package com.fipixelmon.fipixelmonplugin.comm;
 import com.fipixelmon.fipixelmonplugin.Main;
 import com.fipixelmon.fipixelmonplugin.api.IMessage;
 import com.fipixelmon.fipixelmonplugin.api.IMessageHandler;
-import com.pixelmonmod.pixelmon.comm.PacketRegistry;
+import com.fipixelmon.fipixelmonplugin.comm.packetHandlers.GuiOpenCloseMessage;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import lombok.val;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.messaging.PluginMessageListener;
 
@@ -15,6 +16,8 @@ import java.util.Map;
 
 
 public class NetworkManager implements PluginMessageListener {
+    public static final NetworkManager LISTENER = new NetworkManager();
+
     public static final Map<Integer, Class<? extends IMessage>> registeredMessages = new HashMap<>();
     public static final Map<Class<? extends IMessage>, IMessageHandler<? extends IMessage>> registeredHandlers = new HashMap<>();
 
@@ -93,9 +96,30 @@ public class NetworkManager implements PluginMessageListener {
 
 
     /**
-     * 具体注册查看 {@link PacketRegistry#registerPackets()}
+     * 具体注册查看 {@link com.pixelmonmod.pixelmon.comm.PacketRegistry#registerPackets()}
      */
-    public static void registerMessages() {
+    public static void register() {
+        val messenger = Bukkit.getServer().getMessenger();
+        val plugin = Main.INSTANCE;
+        messenger.registerOutgoingPluginChannel(plugin, "pixelmon");
+        messenger.registerIncomingPluginChannel(plugin, "pixelmon", LISTENER);
 
+        registerMessage();
+    }
+
+    public static void unregister(){
+        val messenger = Bukkit.getServer().getMessenger();
+        val plugin = Main.INSTANCE;
+        messenger.unregisterIncomingPluginChannel(plugin);
+        messenger.unregisterOutgoingPluginChannel(plugin);
+
+        NetworkManager.registeredMessages.clear();
+        NetworkManager.registeredHandlers.clear();
+        NetworkManager.id = 0;
+    }
+
+    public static void registerMessage() {
+        //TODO 注册信息暂时没有写逻辑顺序之后再进行排序处理
+        registerMessageHandler(12, GuiOpenCloseMessage.class, GuiOpenCloseMessage.Handler.INSTANCE);
     }
 }
